@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1041045698297",
+    "project_id": "credicontrol-m2zpx",
+    "storage_bucket": "credicontrol-m2zpx.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1041045698297:android:eedd43edf134a16cc71428",
+        "android_client_info": {
+          "package_name": "com.credicontrol.credicontrol"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA6xZ4Z-a-NPP2xP52Gr83qkozucofGiMI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
