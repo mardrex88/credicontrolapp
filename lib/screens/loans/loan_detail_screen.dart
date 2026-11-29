@@ -124,6 +124,11 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                             Text('• A Intereses: ${currencyFormatter.format(interestPortion)}', style: const TextStyle(fontSize: 11)),
                             Text('• A Capital: ${currencyFormatter.format(principalPortion)}', style: const TextStyle(fontSize: 11)),
                             Text('• Capital restante tras pago: ${currencyFormatter.format(projectedPrincipal)}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                            if (loan.portfolioName != null && loan.portfolioName!.isNotEmpty)
+                              Text(
+                                '• Se sumará a cartera "${loan.portfolioName}": +${currencyFormatter.format(enteredAmount)}',
+                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.teal.shade800),
+                              ),
                           ],
                         ),
                       ),
@@ -176,6 +181,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                             return;
                           }
 
+                          final messenger = ScaffoldMessenger.of(this.context);
                           setDialogState(() => isSaving = true);
 
                           try {
@@ -190,14 +196,20 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
 
                             if (ctx.mounted) {
                               Navigator.pop(ctx);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Abono registrado correctamente')),
+                            }
+                            if (mounted) {
+                              final portfolioNote =
+                                  (loan.portfolioName != null && loan.portfolioName!.isNotEmpty)
+                                      ? ' y sumado a "${loan.portfolioName}"'
+                                      : '';
+                              messenger.showSnackBar(
+                                SnackBar(content: Text('Abono registrado$portfolioNote')),
                               );
                             }
                           } catch (e) {
                             if (ctx.mounted) {
                               setDialogState(() => isSaving = false);
-                              ScaffoldMessenger.of(context).showSnackBar(
+                              messenger.showSnackBar(
                                 SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
                               );
                             }

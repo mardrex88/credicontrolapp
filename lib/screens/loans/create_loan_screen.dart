@@ -560,6 +560,22 @@ class _CreateLoanScreenState extends State<CreateLoanScreen> {
                                 ],
                               ),
                               const Divider(height: 18),
+                              if (_selectedPortfolio != null) ...[
+                                _summaryRow(
+                                  'Cartera (${_selectedPortfolio!.name}) disponible:',
+                                  currencyFormatter.format(_selectedPortfolio!.currentBalance),
+                                ),
+                                const SizedBox(height: 6),
+                                _summaryRow(
+                                  'Saldo en cartera tras prestar:',
+                                  currencyFormatter.format(
+                                    (_selectedPortfolio!.currentBalance - enteredAmount)
+                                        .clamp(0.0, double.infinity),
+                                  ),
+                                  isBold: true,
+                                ),
+                                const SizedBox(height: 6),
+                              ],
                               _summaryRow(
                                 'Cuota mensual estimada:',
                                 currencyFormatter.format(calc.monthlyPayment),

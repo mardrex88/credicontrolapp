@@ -357,15 +357,29 @@ class FirestoreService {
 
       final loan = Loan.fromFirestore(loanSnapshot);
 
-      // Read linked portfolio before any transaction writes.
+      // Read linked portfolio (or fall back to default portfolio for legacy loans) before any writes.
+      String? resolvedPortfolioId =
+          (loan.portfolioId != null && loan.portfolioId!.isNotEmpty) ? loan.portfolioId : null;
       DocumentReference? portfolioRef;
       Portfolio? portfolio;
-      if (loan.portfolioId != null && loan.portfolioId!.isNotEmpty) {
-        portfolioRef = _portfoliosRef.doc(loan.portfolioId!);
+      if (resolvedPortfolioId != null) {
+        portfolioRef = _portfoliosRef.doc(resolvedPortfolioId);
         final portfolioSnap = await transaction.get(portfolioRef);
         if (portfolioSnap.exists) {
           final parsed = Portfolio.fromFirestore(portfolioSnap);
           if (parsed.userId == uid) {
+            portfolio = parsed;
+          }
+        }
+      } else {
+        final defaultId = 'default_$uid';
+        final defaultRef = _portfoliosRef.doc(defaultId);
+        final defaultSnap = await transaction.get(defaultRef);
+        if (defaultSnap.exists) {
+          final parsed = Portfolio.fromFirestore(defaultSnap);
+          if (parsed.userId == uid) {
+            resolvedPortfolioId = defaultId;
+            portfolioRef = defaultRef;
             portfolio = parsed;
           }
         }
@@ -406,8 +420,8 @@ class FirestoreService {
         'loanId': loanId,
         'clientId': clientId,
         'clientName': clientName,
-        if (loan.portfolioId != null && loan.portfolioId!.isNotEmpty)
-          'portfolioId': loan.portfolioId,
+        if (resolvedPortfolioId != null && resolvedPortfolioId.isNotEmpty)
+          'portfolioId': resolvedPortfolioId,
         'amountPaid': amountPaid,
         'interestPaid': interestPaid,
         'principalPaid': principalPaid,
@@ -420,8 +434,8 @@ class FirestoreService {
         'createdAt': FieldValue.serverTimestamp(),
       });
 
-      // 2. Update loan balances
-      transaction.update(loanDocRef, {
+      // 2. Update loan balances (and bind default portfolio if it was a legacy loan)
+      final loanUpdates = <String, dynamic>{
         'principalRemaining': newPrincipalRemaining,
         'interestPaidTotal': newInterestPaidTotal,
         'monthsInterestPaid': newMonthsInterestPaid,
@@ -431,7 +445,16 @@ class FirestoreService {
         'remainingBalance': newTotalRemaining,
         'status': newStatus,
         'updatedAt': FieldValue.serverTimestamp(),
-      });
+      };
+      if ((loan.portfolioId == null || loan.portfolioId!.isEmpty) &&
+          resolvedPortfolioId != null &&
+          portfolio != null) {
+        loanUpdates['portfolioId'] = resolvedPortfolioId;
+        if (portfolio.name.isNotEmpty) {
+          loanUpdates['portfolioName'] = portfolio.name;
+        }
+      }
+      transaction.update(loanDocRef, loanUpdates);
 
       // 3. Credit collected payment back into linked portfolio balance
       if (portfolioRef != null && portfolio != null) {
