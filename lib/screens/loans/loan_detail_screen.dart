@@ -396,6 +396,8 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                         Text('Condiciones Originales del Crédito', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
                         const Divider(height: 16),
                         _infoRow('Capital inicial prestado', currencyFormatter.format(loan.amount)),
+                        if (loan.portfolioName != null && loan.portfolioName!.isNotEmpty)
+                          _infoRow('Cartera', loan.portfolioName!),
                         _infoRow('Tasa de interés mensual', '${loan.interestRate}% mensual'),
                         _infoRow('Plazo pactado', '${loan.termMonths} meses'),
                         _infoRow('Cuota mensual acordada', currencyFormatter.format(loan.monthlyPayment)),

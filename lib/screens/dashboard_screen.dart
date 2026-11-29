@@ -9,6 +9,8 @@ import 'loans/loans_list_screen.dart';
 import 'loans/loan_detail_screen.dart';
 import 'clients/clients_list_screen.dart';
 import 'clients/create_client_screen.dart';
+import 'portfolios/portfolios_list_screen.dart';
+import 'portfolios/create_portfolio_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final UserProfile? userProfile;
@@ -27,12 +29,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final currencyFormatter = NumberFormat.currency(locale: 'es_MX', symbol: '\$', decimalDigits: 2);
 
   @override
+  void initState() {
+    super.initState();
+    _ensureDefaultPortfolio();
+  }
+
+  Future<void> _ensureDefaultPortfolio() async {
+    try {
+      await _firestoreService.ensureDefaultPortfolioForExistingOwner(
+        userCreatedAt: widget.userProfile?.createdAt,
+      );
+    } catch (_) {
+      // Non-blocking: user can still create a portfolio manually in the Carteras tab.
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final user = _authService.currentUser;
 
     final List<Widget> pages = [
       _buildDashboardHome(theme, user),
+      const PortfoliosListScreen(),
       const LoansListScreen(),
       const ClientsListScreen(),
     ];
@@ -47,8 +66,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               _selectedIndex == 0
                   ? 'CrediControl'
                   : _selectedIndex == 1
-                      ? 'Préstamos'
-                      : 'Clientes',
+                      ? 'Carteras'
+                      : _selectedIndex == 2
+                          ? 'Préstamos'
+                          : 'Clientes',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ],
@@ -87,6 +108,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             label: 'Resumen',
           ),
           NavigationDestination(
+            icon: Icon(Icons.account_balance_wallet_outlined),
+            selectedIcon: Icon(Icons.account_balance_wallet_rounded),
+            label: 'Carteras',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.monetization_on_outlined),
             selectedIcon: Icon(Icons.monetization_on_rounded),
             label: 'Préstamos',
@@ -98,27 +124,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ],
       ),
-      floatingActionButton: _selectedIndex == 0 || _selectedIndex == 1
+      floatingActionButton: _selectedIndex == 1
           ? FloatingActionButton.extended(
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const CreateLoanScreen()),
+                  MaterialPageRoute(builder: (_) => const CreatePortfolioScreen()),
                 );
               },
               icon: const Icon(Icons.add),
-              label: const Text('Nuevo Préstamo'),
+              label: const Text('Nueva Cartera'),
             )
-          : FloatingActionButton.extended(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const CreateClientScreen()),
-                );
-              },
-              icon: const Icon(Icons.person_add),
-              label: const Text('Nuevo Cliente'),
-            ),
+          : _selectedIndex == 0 || _selectedIndex == 2
+              ? FloatingActionButton.extended(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const CreateLoanScreen()),
+                    );
+                  },
+                  icon: const Icon(Icons.add),
+                  label: const Text('Nuevo Préstamo'),
+                )
+              : FloatingActionButton.extended(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const CreateClientScreen()),
+                    );
+                  },
+                  icon: const Icon(Icons.person_add),
+                  label: const Text('Nuevo Cliente'),
+                ),
     );
   }
 
@@ -289,7 +326,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     TextButton(
-                      onPressed: () => setState(() => _selectedIndex = 1),
+                      onPressed: () => setState(() => _selectedIndex = 2),
                       child: const Text('Ver todos'),
                     ),
                   ],

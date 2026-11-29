@@ -155,6 +155,17 @@ class _LoansListScreenState extends State<LoansListScreen> {
                               ],
                             ),
                             const SizedBox(height: 8),
+                            if (loan.portfolioName != null && loan.portfolioName!.isNotEmpty) ...[
+                              Text(
+                                'Cartera: ${loan.portfolioName}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.teal.shade800,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                            ],
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [

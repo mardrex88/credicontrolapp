@@ -12,7 +12,20 @@
           "package_name": "com.credicontrol.credicontrol"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1041045698297-3nvn0f5rnh7ir3fhr6rnq41qc520c4cr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.credicontrol.credicontrol",
+            "certificate_hash": "0fb73b7b5f00710efdb1ee2cf01654cda225e037"
+          }
+        },
+        {
+          "client_id": "1041045698297-2eu956gg80oj6tha7p1jfegber0fnh34.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyA6xZ4Z-a-NPP2xP52Gr83qkozucofGiMI"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1041045698297-2eu956gg80oj6tha7p1jfegber0fnh34.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

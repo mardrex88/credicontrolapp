@@ -25,6 +25,8 @@ class Loan {
   final String userId;
   final String clientId;
   final String clientName;
+  final String? portfolioId;
+  final String? portfolioName;
   final double amount; // Monto inicial prestado
   final double interestRate; // e.g. 10 means 10% mensual
   final int termMonths;
@@ -48,6 +50,8 @@ class Loan {
     required this.userId,
     required this.clientId,
     required this.clientName,
+    this.portfolioId,
+    this.portfolioName,
     required this.amount,
     required this.interestRate,
     required this.termMonths,
@@ -142,6 +146,8 @@ class Loan {
       userId: data['userId'] ?? '',
       clientId: data['clientId'] ?? '',
       clientName: data['clientName'] ?? '',
+      portfolioId: data['portfolioId'] as String?,
+      portfolioName: data['portfolioName'] as String?,
       amount: originalAmount,
       interestRate: (data['interestRate'] as num?)?.toDouble() ?? 0.0,
       termMonths: (data['termMonths'] as num?)?.toInt() ?? 1,
@@ -167,6 +173,8 @@ class Loan {
       'userId': userId,
       'clientId': clientId,
       'clientName': clientName,
+      if (portfolioId != null && portfolioId!.isNotEmpty) 'portfolioId': portfolioId,
+      if (portfolioName != null && portfolioName!.isNotEmpty) 'portfolioName': portfolioName,
       'amount': amount,
       'interestRate': interestRate,
       'termMonths': termMonths,

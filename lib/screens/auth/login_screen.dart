@@ -186,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (sentEmail != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Se envió un correo de recuperación al email $sentEmail'),
+          content: Text('Se envió un correo de recuperación a $sentEmail'),
           behavior: SnackBarBehavior.floating,
         ),
       );

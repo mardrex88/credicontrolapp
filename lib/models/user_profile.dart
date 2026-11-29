@@ -12,6 +12,7 @@ class UserProfile {
   final String? phone;
   final String? photoURL;
   final String? ownerId;
+  final DateTime? createdAt;
 
   const UserProfile({
     required this.uid,
@@ -21,6 +22,7 @@ class UserProfile {
     this.phone,
     this.photoURL,
     this.ownerId,
+    this.createdAt,
   });
 
   bool get isOwner => isOwnerRole(role);
@@ -41,6 +43,7 @@ class UserProfile {
     final rawPhone = data['phone'];
     final rawPhoto = data['photoURL'] ?? data['photoUrl'];
     final rawOwnerId = data['ownerId'];
+    final rawCreatedAt = data['createdAt'];
 
     return UserProfile(
       uid: rawUid is String && rawUid.isNotEmpty ? rawUid : docId,
@@ -50,6 +53,7 @@ class UserProfile {
       phone: rawPhone is String && rawPhone.isNotEmpty ? rawPhone : null,
       photoURL: rawPhoto is String && rawPhoto.isNotEmpty ? rawPhoto : null,
       ownerId: rawOwnerId is String && rawOwnerId.isNotEmpty ? rawOwnerId : null,
+      createdAt: rawCreatedAt is Timestamp ? rawCreatedAt.toDate() : null,
     );
   }
 
